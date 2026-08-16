@@ -25,9 +25,9 @@
     }
 
     .card {
-      background: rgba(255, 255, 255, 0.95);
+      background: rgba(255, 255, 255, 0.96);
       border-radius: 24px;
-      padding: 32px 24px;
+      padding: 28px 20px;
       width: 100%;
       max-width: 440px;
       box-shadow: 0 15px 35px rgba(240, 98, 146, 0.2);
@@ -36,17 +36,39 @@
       transition: all 0.3s ease;
     }
 
+    /* Khung ảnh kỷ niệm */
+    .img-frame {
+      width: 100%;
+      height: 240px;
+      object-fit: cover;
+      border-radius: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.1);
+      transition: opacity 0.3s ease;
+    }
+
+    .avatar-frame {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid #ff4081;
+      margin: 0 auto 16px auto;
+      display: block;
+      box-shadow: 0 4px 12px rgba(255, 64, 129, 0.25);
+    }
+
     h1 {
       color: #d81b60;
-      font-size: 1.6rem;
+      font-size: 1.5rem;
       margin-bottom: 12px;
     }
 
     p {
       color: #555;
-      font-size: 1rem;
+      font-size: 0.98rem;
       line-height: 1.6;
-      margin-bottom: 24px;
+      margin-bottom: 20px;
     }
 
     .btn-group {
@@ -148,6 +170,7 @@
 
     <!-- 1. Màn chào mừng -->
     <div class="screen active" id="screen-intro">
+      <img src="image/1.jpg" onerror="this.src='image/1.png'" alt="Avatar" class="avatar-frame">
       <h1>Chào em! ❤️</h1>
       <p>Anh có một món quà nhỏ cùng vài câu đố muốn gửi tặng riêng cho em. Em sẵn sàng khám phá cùng anh chưa?</p>
       <button onclick="startQuiz()">Bắt đầu ngay ✨</button>
@@ -155,6 +178,7 @@
 
     <!-- 2. Màn câu hỏi kỷ niệm -->
     <div class="screen" id="screen-quiz">
+      <img id="quiz-img" src="image/2.jpg" onerror="this.src='image/2.png'" alt="Kỷ niệm" class="img-frame">
       <h1 id="quiz-title">Câu hỏi</h1>
       <p id="quiz-question">Nội dung câu hỏi?</p>
       <div class="btn-group" id="quiz-options"></div>
@@ -162,6 +186,7 @@
 
     <!-- 3. Màn chuyển tiếp -->
     <div class="screen" id="screen-transition">
+      <img id="trans-img" src="image/28.jpg" onerror="this.src='image/28.png'" alt="Memories" class="img-frame">
       <h1>Xuất sắc quá! 🎉</h1>
       <p>Em đã vượt qua toàn bộ bộ câu hỏi yêu thương. Nhưng phía trước vẫn còn một câu hỏi quan trọng nhất...</p>
       <button onclick="goToProposal()">Mở câu hỏi đặc biệt 💌</button>
@@ -169,6 +194,7 @@
 
     <!-- 4. Màn tỏ tình đặc biệt -->
     <div class="screen" id="screen-proposal">
+      <img id="proposal-img" src="image/29.jpg" onerror="this.src='image/29.png'" alt="Proposal" class="img-frame">
       <h1>Câu hỏi đặc biệt 💍</h1>
       <p>Trải qua ngần ấy kỷ niệm cùng nhau...<br><strong>Em có đồng ý làm người yêu anh không?</strong></p>
       <div class="proposal-actions">
@@ -179,6 +205,7 @@
 
     <!-- 5. Màn kết thúc -->
     <div class="screen" id="screen-ending">
+      <img id="ending-img" src="image/30.jpg" onerror="this.src='image/30.png'" alt="Happy Ending" class="img-frame">
       <h1>Yayyyy! 🥰</h1>
       <p>Cảm ơn em vì đã đến bên anh. Từ hôm nay chúng mình chính thức chung một đôi nhé!</p>
       <button onclick="sendMessage()">Nhắn tin cho anh ngay 💬</button>
@@ -186,22 +213,37 @@
   </div>
 
   <script>
-    // Dữ liệu câu hỏi kỷ niệm (tự do chỉnh sửa nội dung/đáp án)
+    // Danh sách câu hỏi gắn kèm các ảnh từ thư mục image/
     const questions = [
       {
         title: "Kỷ niệm số 1 ☕",
+        image: "image/2.jpg",
         question: "Lần đầu tiên chúng mình đi uống nước với nhau ở đâu em nhớ không?",
         options: ["Quán cà phê gần trường", "Trà sữa ven đường", "Một nơi anh không bao giờ quên"]
       },
       {
         title: "Kỷ niệm số 2 🍕",
+        image: "image/3.jpg",
         question: "Món ăn nào mà hai đứa cứ hễ đi ăn là nghĩ tới đầu tiên?",
         options: ["Lẩu nướng", "Mì cay", "Món gì cũng được miễn đi cùng nhau"]
       },
       {
         title: "Kỷ niệm số 3 💫",
+        image: "image/4.jpg",
         question: "Điều gì ở em khiến anh ấn tượng và rung động nhất?",
         options: ["Nụ cười tỏa nắng", "Sự thông minh, đáng yêu", "Tất cả mọi thứ thuộc về em"]
+      },
+      {
+        title: "Kỷ niệm số 4 📸",
+        image: "image/5.jpg",
+        question: "Bức ảnh nào chụp chung mà em thấy dễ thương nhất?",
+        options: ["Tấm chụp lén dìm hàng", "Tấm cười tươi rói", "Tấm nào có em cũng đẹp"]
+      },
+      {
+        title: "Kỷ niệm số 5 🛵",
+        image: "image/6.jpg",
+        question: "Khoảnh khắc nào cùng nhau làm em nhớ nhất khi hai đứa dạo phố?",
+        options: ["Lúc trời se lạnh", "Lúc cùng ngắm hoàng hôn", "Lúc ngồi sau xe tâm sự"]
       }
     ];
 
@@ -223,6 +265,9 @@
       document.getElementById('quiz-title').innerText = q.title;
       document.getElementById('quiz-question').innerText = q.question;
       
+      const imgEl = document.getElementById('quiz-img');
+      imgEl.src = q.image;
+
       const optContainer = document.getElementById('quiz-options');
       optContainer.innerHTML = '';
 
@@ -252,13 +297,12 @@
       showScreen('screen-proposal');
     }
 
-    // Cơ chế né nút "Không" trên cả máy tính & điện thoại
     function dodgeButton(btn) {
       const card = document.querySelector('.card');
       const cardRect = card.getBoundingClientRect();
       
       const maxX = cardRect.width - btn.offsetWidth - 20;
-      const maxY = 120; // Giới hạn vùng nhảy
+      const maxY = 120;
 
       const randomX = Math.floor(Math.random() * maxX) - (maxX / 2);
       const randomY = Math.floor(Math.random() * maxY) - (maxY / 2);
@@ -267,7 +311,6 @@
       btn.style.left = `calc(50% + ${randomX}px - ${btn.offsetWidth / 2}px)`;
       btn.style.top = `calc(50% + ${randomY}px - ${btn.offsetHeight / 2}px)`;
 
-      // Tăng kích thước nút Đồng ý mỗi lần né
       const yesBtn = document.getElementById('btn-yes');
       const currentScale = parseFloat(yesBtn.getAttribute('data-scale') || 1);
       const newScale = currentScale + 0.15;
@@ -278,7 +321,6 @@
     function handleAccept() {
       showScreen('screen-ending');
       
-      // Bắn pháo hoa
       confetti({
         particleCount: 120,
         spread: 70,
@@ -302,8 +344,7 @@
     }
 
     function sendMessage() {
-      // Nhảy thẳng sang nhắn tin (thay bằng link FB cá nhân hoặc Zalo)
-      window.location.href = "https://m.me/"; 
+      window.location.href = "https://www.facebook.com/PanfromWestside/"; 
     }
   </script>
 </body>
