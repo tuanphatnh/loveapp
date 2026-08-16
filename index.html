@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Gửi Em ❤️</title>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: linear-gradient(135deg, #ffd1dc, #ffe6eb, #d5e8ff);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      overflow-x: hidden;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 24px;
+      padding: 32px 24px;
+      width: 100%;
+      max-width: 440px;
+      box-shadow: 0 15px 35px rgba(240, 98, 146, 0.2);
+      text-align: center;
+      position: relative;
+      transition: all 0.3s ease;
+    }
+
+    h1 {
+      color: #d81b60;
+      font-size: 1.6rem;
+      margin-bottom: 12px;
+    }
+
+    p {
+      color: #555;
+      font-size: 1rem;
+      line-height: 1.6;
+      margin-bottom: 24px;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    button {
+      background: linear-gradient(45deg, #ff4081, #f50057);
+      color: white;
+      border: none;
+      border-radius: 14px;
+      padding: 14px 20px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(245, 0, 87, 0.3);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    button:active {
+      transform: scale(0.96);
+    }
+
+    .option-btn {
+      background: white;
+      color: #333;
+      border: 2px solid #ffd1dc;
+      box-shadow: none;
+    }
+
+    .option-btn:hover {
+      background: #fff0f3;
+      border-color: #ff4081;
+    }
+
+    .progress-container {
+      width: 100%;
+      height: 6px;
+      background: #f1f1f1;
+      border-radius: 10px;
+      margin-bottom: 20px;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      background: #ff4081;
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    .screen {
+      display: none;
+    }
+
+    .screen.active {
+      display: block;
+      animation: fadeIn 0.4s ease forwards;
+    }
+
+    /* Màn câu hỏi đặc biệt */
+    .proposal-actions {
+      position: relative;
+      min-height: 120px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 16px;
+    }
+
+    #btn-yes {
+      padding: 16px 28px;
+      font-size: 1.1rem;
+      z-index: 2;
+    }
+
+    #btn-no {
+      background: #9e9e9e;
+      box-shadow: none;
+      padding: 14px 20px;
+      z-index: 1;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <!-- Progress Bar -->
+    <div class="progress-container" id="progress-box" style="display: none;">
+      <div class="progress-bar" id="progress-bar"></div>
+    </div>
+
+    <!-- 1. Màn chào mừng -->
+    <div class="screen active" id="screen-intro">
+      <h1>Chào em! ❤️</h1>
+      <p>Anh có một món quà nhỏ cùng vài câu đố muốn gửi tặng riêng cho em. Em sẵn sàng khám phá cùng anh chưa?</p>
+      <button onclick="startQuiz()">Bắt đầu ngay ✨</button>
+    </div>
+
+    <!-- 2. Màn câu hỏi kỷ niệm -->
+    <div class="screen" id="screen-quiz">
+      <h1 id="quiz-title">Câu hỏi</h1>
+      <p id="quiz-question">Nội dung câu hỏi?</p>
+      <div class="btn-group" id="quiz-options"></div>
+    </div>
+
+    <!-- 3. Màn chuyển tiếp -->
+    <div class="screen" id="screen-transition">
+      <h1>Xuất sắc quá! 🎉</h1>
+      <p>Em đã vượt qua toàn bộ bộ câu hỏi yêu thương. Nhưng phía trước vẫn còn một câu hỏi quan trọng nhất...</p>
+      <button onclick="goToProposal()">Mở câu hỏi đặc biệt 💌</button>
+    </div>
+
+    <!-- 4. Màn tỏ tình đặc biệt -->
+    <div class="screen" id="screen-proposal">
+      <h1>Câu hỏi đặc biệt 💍</h1>
+      <p>Trải qua ngần ấy kỷ niệm cùng nhau...<br><strong>Em có đồng ý làm người yêu anh không?</strong></p>
+      <div class="proposal-actions">
+        <button id="btn-yes" onclick="handleAccept()">Đồng ý ❤️</button>
+        <button id="btn-no" onmouseover="dodgeButton(this)" onclick="dodgeButton(this)">Không nha 😜</button>
+      </div>
+    </div>
+
+    <!-- 5. Màn kết thúc -->
+    <div class="screen" id="screen-ending">
+      <h1>Yayyyy! 🥰</h1>
+      <p>Cảm ơn em vì đã đến bên anh. Từ hôm nay chúng mình chính thức chung một đôi nhé!</p>
+      <button onclick="sendMessage()">Nhắn tin cho anh ngay 💬</button>
+    </div>
+  </div>
+
+  <script>
+    // Dữ liệu câu hỏi kỷ niệm (tự do chỉnh sửa nội dung/đáp án)
+    const questions = [
+      {
+        title: "Kỷ niệm số 1 ☕",
+        question: "Lần đầu tiên chúng mình đi uống nước với nhau ở đâu em nhớ không?",
+        options: ["Quán cà phê gần trường", "Trà sữa ven đường", "Một nơi anh không bao giờ quên"]
+      },
+      {
+        title: "Kỷ niệm số 2 🍕",
+        question: "Món ăn nào mà hai đứa cứ hễ đi ăn là nghĩ tới đầu tiên?",
+        options: ["Lẩu nướng", "Mì cay", "Món gì cũng được miễn đi cùng nhau"]
+      },
+      {
+        title: "Kỷ niệm số 3 💫",
+        question: "Điều gì ở em khiến anh ấn tượng và rung động nhất?",
+        options: ["Nụ cười tỏa nắng", "Sự thông minh, đáng yêu", "Tất cả mọi thứ thuộc về em"]
+      }
+    ];
+
+    let currentIdx = 0;
+
+    function showScreen(id) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+    }
+
+    function startQuiz() {
+      document.getElementById('progress-box').style.display = 'block';
+      showScreen('screen-quiz');
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const q = questions[currentIdx];
+      document.getElementById('quiz-title').innerText = q.title;
+      document.getElementById('quiz-question').innerText = q.question;
+      
+      const optContainer = document.getElementById('quiz-options');
+      optContainer.innerHTML = '';
+
+      q.options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.innerText = opt;
+        btn.onclick = handleAnswer;
+        optContainer.appendChild(btn);
+      });
+
+      const progress = ((currentIdx + 1) / questions.length) * 100;
+      document.getElementById('progress-bar').style.width = progress + '%';
+    }
+
+    function handleAnswer() {
+      currentIdx++;
+      if (currentIdx < questions.length) {
+        renderQuestion();
+      } else {
+        document.getElementById('progress-box').style.display = 'none';
+        showScreen('screen-transition');
+      }
+    }
+
+    function goToProposal() {
+      showScreen('screen-proposal');
+    }
+
+    // Cơ chế né nút "Không" trên cả máy tính & điện thoại
+    function dodgeButton(btn) {
+      const card = document.querySelector('.card');
+      const cardRect = card.getBoundingClientRect();
+      
+      const maxX = cardRect.width - btn.offsetWidth - 20;
+      const maxY = 120; // Giới hạn vùng nhảy
+
+      const randomX = Math.floor(Math.random() * maxX) - (maxX / 2);
+      const randomY = Math.floor(Math.random() * maxY) - (maxY / 2);
+
+      btn.style.position = 'absolute';
+      btn.style.left = `calc(50% + ${randomX}px - ${btn.offsetWidth / 2}px)`;
+      btn.style.top = `calc(50% + ${randomY}px - ${btn.offsetHeight / 2}px)`;
+
+      // Tăng kích thước nút Đồng ý mỗi lần né
+      const yesBtn = document.getElementById('btn-yes');
+      const currentScale = parseFloat(yesBtn.getAttribute('data-scale') || 1);
+      const newScale = currentScale + 0.15;
+      yesBtn.setAttribute('data-scale', newScale);
+      yesBtn.style.transform = `scale(${newScale})`;
+    }
+
+    function handleAccept() {
+      showScreen('screen-ending');
+      
+      // Bắn pháo hoa
+      confetti({
+        particleCount: 120,
+        spread: 70,
+        origin: { y: 0.6 }
+      });
+      
+      setTimeout(() => {
+        confetti({
+          particleCount: 80,
+          angle: 60,
+          spread: 55,
+          origin: { x: 0 }
+        });
+        confetti({
+          particleCount: 80,
+          angle: 120,
+          spread: 55,
+          origin: { x: 1 }
+        });
+      }, 300);
+    }
+
+    function sendMessage() {
+      // Nhảy thẳng sang nhắn tin (thay bằng link FB cá nhân hoặc Zalo)
+      window.location.href = "https://m.me/"; 
+    }
+  </script>
+</body>
+</html>
